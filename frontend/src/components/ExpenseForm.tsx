@@ -2,14 +2,14 @@
  * Form component for adding/editing expenses
  */
 
-import React from "react";
-import { ExpenseFormData } from "../types";
-import { EXPENSE_CATEGORIES } from "../constants/categories";
-import { TextField, SelectBox, Button } from "../vibes";
-import { useExpenseForm } from "../hooks/useExpenseForm";
+import React from 'react';
+import { ExpenseFormData } from '../types';
+import { TextField, SelectBox, Button } from '../vibes';
+import { useExpenseForm } from '../hooks/useExpenseForm';
 
 interface ExpenseFormProps {
   initialData?: Partial<ExpenseFormData>;
+  categories: Array<{ id: number; name: string }>;
   onSubmit: (data: ExpenseFormData) => Promise<void>;
   onCancel?: () => void;
   submitLabel?: string;
@@ -17,9 +17,10 @@ interface ExpenseFormProps {
 
 export function ExpenseForm({
   initialData,
+  categories,
   onSubmit,
   onCancel,
-  submitLabel = "Add Expense",
+  submitLabel = 'Add Expense',
 }: ExpenseFormProps) {
   const { formData, errors, isSubmitting, handleChange, handleSubmit } =
     useExpenseForm({
@@ -28,18 +29,18 @@ export function ExpenseForm({
     });
 
   const formStyle: React.CSSProperties = {
-    display: "flex",
-    flexDirection: "column",
-    gap: "1rem",
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '1rem',
   };
 
   const buttonGroupStyle: React.CSSProperties = {
-    display: "flex",
-    gap: "0.5rem",
-    marginTop: "0.5rem",
+    display: 'flex',
+    gap: '0.5rem',
+    marginTop: '0.5rem',
   };
 
-  const categoryOptions = EXPENSE_CATEGORIES.map((category) => ({
+  const categoryOptions = categories.map((category) => ({
     value: category,
     label: category,
   }));
@@ -52,7 +53,7 @@ export function ExpenseForm({
         step="0.01"
         placeholder="0.00"
         value={formData.amount}
-        onChange={(e) => handleChange("amount", e.target.value)}
+        onChange={(e) => handleChange('amount', e.target.value)}
         error={errors.amount}
         fullWidth
         required
@@ -63,7 +64,7 @@ export function ExpenseForm({
         type="text"
         placeholder="Enter description"
         value={formData.description}
-        onChange={(e) => handleChange("description", e.target.value)}
+        onChange={(e) => handleChange('description', e.target.value)}
         error={errors.description}
         fullWidth
         required
@@ -73,7 +74,7 @@ export function ExpenseForm({
         label="Category"
         options={categoryOptions}
         value={formData.category}
-        onChange={(e) => handleChange("category", e.target.value)}
+        onChange={(e) => handleChange('category', e.target.value)}
         error={errors.category}
         fullWidth
         required
@@ -83,7 +84,7 @@ export function ExpenseForm({
         label="Date"
         type="date"
         value={formData.date}
-        onChange={(e) => handleChange("date", e.target.value)}
+        onChange={(e) => handleChange('date', e.target.value)}
         error={errors.date}
         fullWidth
         required
@@ -96,7 +97,7 @@ export function ExpenseForm({
           disabled={isSubmitting}
           fullWidth
         >
-          {isSubmitting ? "Submitting..." : submitLabel}
+          {isSubmitting ? 'Submitting...' : submitLabel}
         </Button>
         {onCancel && (
           <Button
