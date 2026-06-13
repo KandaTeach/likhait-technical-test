@@ -2,9 +2,9 @@
  * API service for communicating with the backend
  */
 
-import { Expense, ExpenseFormData } from "../types";
+import { Expense, ExpenseFormData } from '../types';
 
-const API_BASE_URL = "http://localhost:3000/api";
+const API_BASE_URL = 'http://localhost:3000/api';
 
 /**
  * Fetch all expenses
@@ -12,7 +12,7 @@ const API_BASE_URL = "http://localhost:3000/api";
 export async function fetchExpenses(): Promise<Expense[]> {
   const response = await fetch(`${API_BASE_URL}/expenses`);
   if (!response.ok) {
-    throw new Error("Failed to fetch expenses");
+    throw new Error('Failed to fetch expenses');
   }
   return response.json();
 }
@@ -28,7 +28,7 @@ export async function getExpenses(
     `${API_BASE_URL}/expenses?year=${year}&month=${month}`,
   );
   if (!response.ok) {
-    throw new Error("Failed to fetch expenses");
+    throw new Error('Failed to fetch expenses');
   }
   return response.json();
 }
@@ -41,7 +41,7 @@ export async function fetchCategories(): Promise<
 > {
   const response = await fetch(`${API_BASE_URL}/categories`);
   if (!response.ok) {
-    throw new Error("Failed to fetch categories");
+    throw new Error('Failed to fetch categories');
   }
   return response.json();
 }
@@ -62,15 +62,15 @@ export async function createExpense(data: ExpenseFormData): Promise<Expense> {
   };
 
   const response = await fetch(`${API_BASE_URL}/expenses`, {
-    method: "POST",
+    method: 'POST',
     headers: {
-      "Content-Type": "application/json",
+      'Content-Type': 'application/json',
     },
     body: JSON.stringify({ expense: expenseData }),
   });
 
   if (!response.ok) {
-    throw new Error("Failed to create expense");
+    throw new Error('Failed to create expense');
   }
 
   return response.json();
@@ -84,15 +84,15 @@ export async function updateExpense(
   data: Partial<ExpenseFormData>,
 ): Promise<Expense> {
   const response = await fetch(`${API_BASE_URL}/expenses/${id}`, {
-    method: "PUT",
+    method: 'PUT',
     headers: {
-      "Content-Type": "application/json",
+      'Content-Type': 'application/json',
     },
     body: JSON.stringify({ expense: data }),
   });
 
   if (!response.ok) {
-    throw new Error("Failed to update expense");
+    throw new Error('Failed to update expense');
   }
 
   return response.json();
@@ -103,10 +103,34 @@ export async function updateExpense(
  */
 export async function deleteExpense(id: number): Promise<void> {
   const response = await fetch(`${API_BASE_URL}/expenses/${id}`, {
-    method: "DELETE",
+    method: 'DELETE',
   });
 
   if (!response.ok) {
-    throw new Error("Failed to delete expense");
+    throw new Error('Failed to delete expense');
   }
+}
+
+/**
+ * Create a new category
+ */
+export async function createCategory(
+  name: string,
+): Promise<{ id: number; name: string }> {
+  const response = await fetch(`${API_BASE_URL}/categories`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ category: { name } }),
+  });
+
+  if (!response.ok) {
+    const errorData = await response.json();
+    throw new Error(
+      errorData.errors?.join(', ') || 'Failed to create category',
+    );
+  }
+
+  return response.json();
 }
