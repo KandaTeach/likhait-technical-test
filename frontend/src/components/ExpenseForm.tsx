@@ -41,8 +41,8 @@ export function ExpenseForm({
   };
 
   const categoryOptions = categories.map((category) => ({
-    value: category,
-    label: category,
+    value: category.name,
+    label: category.name,
   }));
 
   return (
