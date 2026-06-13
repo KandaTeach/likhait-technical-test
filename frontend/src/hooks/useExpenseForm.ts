@@ -2,9 +2,9 @@
  * Custom hook for managing expense form state and validation
  */
 
-import { useState } from "react";
-import { ExpenseFormData } from "../types";
-import { formatDate } from "../utils/expenseUtils";
+import { useState } from 'react';
+import { ExpenseFormData } from '../types';
+import { formatDate } from '../utils/expenseUtils';
 
 interface UseExpenseFormProps {
   initialData?: Partial<ExpenseFormData>;
@@ -13,9 +13,9 @@ interface UseExpenseFormProps {
 
 export function useExpenseForm({ initialData, onSubmit }: UseExpenseFormProps) {
   const [formData, setFormData] = useState<ExpenseFormData>({
-    amount: initialData?.amount || "",
-    description: initialData?.description || "",
-    category: initialData?.category || "",
+    amount: initialData?.amount || '',
+    description: initialData?.description || '',
+    category: initialData?.category || '',
     date: initialData?.date || formatDate(new Date()),
   });
 
@@ -34,19 +34,22 @@ export function useExpenseForm({ initialData, onSubmit }: UseExpenseFormProps) {
     const newErrors: Partial<ExpenseFormData> = {};
 
     if (!formData.amount || Number(formData.amount) <= 0) {
-      newErrors.amount = "Amount must be greater than 0";
+      newErrors.amount = 'Amount must be greater than 0';
     }
 
     if (!formData.description.trim()) {
-      newErrors.description = "Description is required";
+      newErrors.description = 'Description is required';
     }
 
     if (!formData.category) {
-      newErrors.category = "Category is required";
+      newErrors.category = 'Category is required';
     }
 
     if (!formData.date) {
-      newErrors.date = "Date is required";
+      newErrors.date = 'Date is required';
+    } else if (formData.date > formatDate(new Date())) {
+      newErrors.date =
+        'Date cannot be in the future. Expenses can only be recorded for today or past dates.';
     }
 
     setErrors(newErrors);
@@ -65,14 +68,20 @@ export function useExpenseForm({ initialData, onSubmit }: UseExpenseFormProps) {
       await onSubmit(formData);
       // Reset form on success
       setFormData({
-        amount: "",
-        description: "",
-        category: "",
+        amount: '',
+        description: '',
+        category: '',
         date: formatDate(new Date()),
       });
       setErrors({});
     } catch (error) {
-      console.error("Form submission error:", error);
+      console.error('Form submission error:', error);
+      if (
+        error instanceof Error &&
+        error.message.toLowerCase().includes('date')
+      ) {
+        setErrors((prev) => ({ ...prev, date: error.message }));
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -80,9 +89,9 @@ export function useExpenseForm({ initialData, onSubmit }: UseExpenseFormProps) {
 
   const resetForm = () => {
     setFormData({
-      amount: initialData?.amount || "",
-      description: initialData?.description || "",
-      category: initialData?.category || "",
+      amount: initialData?.amount || '',
+      description: initialData?.description || '',
+      category: initialData?.category || '',
       date: initialData?.date || formatDate(new Date()),
     });
     setErrors({});
